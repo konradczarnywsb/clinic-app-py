@@ -33,10 +33,15 @@ def menu_add_doctor(clinic: Clinic):
     print("DODAJ LEKARZA")
     first_name = input("Imię: ")
     last_name = input("Nazwisko: ")
-    phone_number = input("Telefon: ")
     specialization = input("Specjalizacja: ")
     license_number = input("Numer licencji (PWZ): ")
-    doctor = Doctor(first_name, last_name, phone_number, specialization, license_number)
+    while True:
+        try:
+            phone_number = input("Telefon: ")
+            doctor = Doctor(first_name, last_name, phone_number, specialization, license_number)
+            break
+        except ValueError as e:
+            print(f"Błąd: {e}")
     clinic.add_doctor(doctor)
     print(f"Dodano lekarza: {doctor}")
 
@@ -78,8 +83,6 @@ def menu_add_patient(clinic: Clinic):
     print("DODAJ PACJENTA")
     first_name = input("Imię: ")
     last_name = input("Nazwisko: ")
-    phone_number = input("Telefon: ")
-    pesel = input("PESEL: ")
     while True:
         date_of_birth = input("Data urodzenia (DD-MM-RRRR): ")
         try:
@@ -87,7 +90,14 @@ def menu_add_patient(clinic: Clinic):
             break
         except ValueError:
             print("Nieprawidłowy format daty. Użyj: DD-MM-RRRR")
-    patient = Patient(first_name, last_name, phone_number, pesel, date_of_birth)
+    while True:
+        try:
+            phone_number = input("Telefon: ")
+            pesel = input("PESEL: ")
+            patient = Patient(first_name, last_name, phone_number, pesel, date_of_birth)
+            break
+        except ValueError as e:
+            print(f"Błąd: {e}")
     clinic.add_patient(patient)
     print(f"Dodano pacjenta: {patient}")
 
@@ -194,6 +204,21 @@ def menu_appointments(clinic: Clinic):
             print("Nieznana opcja.")
 
 
+# --- Wszyscy w systemie (polimorfizm) ---
+
+def menu_all_persons(clinic: Clinic):
+    print_separator()
+    print("WSZYSCY W SYSTEMIE")
+    persons = clinic.doctors + clinic.patients
+    if not persons:
+        print("Brak osób w systemie.")
+        return
+    # Polimorfizm: ta sama metoda get_info() wywołana na Person,
+    # ale każdy typ (Doctor / Patient) wykonuje ją inaczej.
+    for person in persons:
+        print(f"{person.first_name} {person.last_name} -> {person.get_info()}")
+
+
 # --- Menu główne ---
 
 def main():
@@ -202,6 +227,7 @@ def main():
         "1": ("Lekarze", menu_doctors),
         "2": ("Pacjenci", menu_patients),
         "3": ("Wizyty", menu_appointments),
+        "4": ("Wszyscy w systemie", menu_all_persons),
     }
     while True:
         print_separator()
